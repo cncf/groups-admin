@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"main/groupsclient"
+	"main/report"
 	"maps"
 	"os"
 	"regexp"
@@ -34,6 +35,8 @@ func main() {
 	listFilterPtr := flag.String("filter", "", "RegEx to filter the lists of subscriptions that the command will work on")
 	cmdPtr := flag.String("cmd", "members", "Can be one of: srcUserSubs, getUser, xferSubs, members, removeMember, groups, pendMsgs, settings, perms")
 	destEmailPtr := flag.String("destEmail", "", "email of user who will acquire your subscriptions and permissions on groups.io")
+	columnsPtr := flag.String("columns", "", "settings cmd: comma-separated settings keys to include, e.g. privacy,restricted; empty = all")
+	outPtr := flag.String("out", "group-settings.csv", "settings cmd: output CSV file")
 
 	flag.Parse()
 	client := groupsclient.NewGroupsClient(*baseUrl)
@@ -243,12 +246,16 @@ func main() {
 			return
 		}
 
-		keys := slices.Sorted(maps.Keys(keySet))
+		keys, err := report.SelectColumns(slices.Sorted(maps.Keys(keySet)), *columnsPtr)
+		if err != nil {
+			fmt.Printf("main: settings: %v\n", err)
+			return
+		}
 		header := append([]string{"list"}, keys...)
 
-		file, err := os.Create("group-settings.csv")
+		file, err := os.Create(*outPtr)
 		if err != nil {
-			fmt.Printf("main: settings: unable to create group-settings.csv: %v\n", err)
+			fmt.Printf("main: settings: unable to create %s: %v\n", *outPtr, err)
 			return
 		}
 		defer file.Close()
@@ -277,7 +284,7 @@ func main() {
 			return
 		}
 
-		fmt.Printf("main: settings: wrote %d groups with %d settings columns to group-settings.csv\n", len(rows), len(keys))
+		fmt.Printf("main: settings: wrote %d groups with %d settings columns to %s\n", len(rows), len(keys), *outPtr)
 	case "perms":
 		// Build a CSV focused only on the perms JSON object.
 		srcUsersSubs, subscriptionCount, err := client.GetMemberInfoList()
