@@ -3,7 +3,7 @@
 A command-line tool for administering groups on a groups.io server. It authenticates as a user, lists subscriptions, exports members, inspects users, transfers ownership permissions, and shows pending messages.
 
 ## Installation
-- Prerequisite: Go 1.22+
+- Prerequisite: Go 1.27+
 - Build with Makefile: `make build` (outputs `go/groups-admin`)
 - Or manually: `cd go && go build -o groups-admin .`
 
@@ -42,7 +42,7 @@ make help
 - `--cmd`: One of `srcUserSubs|getUser|xferSubs|members|removeMember|pendMsgs|settings|perms`.
 - `--destEmail`: Target user email for `getUser`/`xferSubs`/`removeMember`.
 - `--filter`: Regular expression to select groups (e.g., `'k8s-.*'`).
-- `--columns`: For `settings`, comma-separated settings keys to include, in that order (default: all). An unknown key is an error that lists the valid ones.
+- `--columns`: For `settings`, comma-separated settings keys to include, in that order (default: all). Don't put spaces in the list. `list` is always the first column, so naming it is optional. Bad names, stray arguments, and `--columns`/`--out` used with another command are rejected before anything is fetched.
 - `--out`: For `settings`, the output CSV file (default `group-settings.csv`). The file is overwritten.
 
 ## Examples

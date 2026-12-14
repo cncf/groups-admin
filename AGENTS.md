@@ -1,6 +1,6 @@
 # Repository Guidelines
 
-This repository contains a Go 1.22 command-line tool for administering groups on a groups.io server. Use this guide to build, run, contribute, and keep changes consistent.
+This repository contains a Go 1.27 command-line tool for administering groups on a groups.io server. Use this guide to build, run, contribute, and keep changes consistent.
 
 ## Project Structure & Module Organization
 - `go/`: Go module root (`module main`).

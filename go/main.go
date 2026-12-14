@@ -39,6 +39,22 @@ func main() {
 	outPtr := flag.String("out", "group-settings.csv", "settings cmd: output CSV file")
 
 	flag.Parse()
+
+	// Catch command-line mistakes before contacting groups.io, rather than after a long run.
+	setFlags := map[string]bool{}
+	flag.Visit(func(f *flag.Flag) { setFlags[f.Name] = true })
+	opts := report.Options{
+		Cmd:        *cmdPtr,
+		Columns:    *columnsPtr,
+		ColumnsSet: setFlags["columns"],
+		OutSet:     setFlags["out"],
+		Extra:      flag.Args(),
+	}
+	if err := opts.Validate(groupsclient.SettingsKeys()); err != nil {
+		fmt.Fprintf(os.Stderr, "groups-admin: %v\n", err)
+		os.Exit(2)
+	}
+
 	client := groupsclient.NewGroupsClient(*baseUrl)
 	// Authenticate and get the token
 	err := client.Authenticate(*emailPtr, *passwordPtr)

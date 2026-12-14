@@ -1117,3 +1117,18 @@ func (c *GroupsClient) GetGroupSetting(group string, id int, setting string) (st
 
 	return builder.String(), nil
 }
+
+// SettingsKeys returns the sorted JSON keys of GroupsSettings: the columns the settings report
+// can contain. It marshals an empty GroupsSettings, the same way the report turns each group's
+// settings into columns, so the two always agree.
+func SettingsKeys() []string {
+	b, err := json.Marshal(GroupsSettings{})
+	if err != nil {
+		return nil
+	}
+	var m map[string]interface{}
+	if err := json.Unmarshal(b, &m); err != nil {
+		return nil
+	}
+	return slices.Sorted(maps.Keys(m))
+}

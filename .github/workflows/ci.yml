@@ -25,6 +25,10 @@ jobs:
         working-directory: go
         run: go vet ./...
 
+      - name: Test
+        working-directory: go
+        run: go test ./...
+
       - name: Build
         working-directory: go
         run: go build -o groups-admin .
