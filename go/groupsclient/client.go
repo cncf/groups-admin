@@ -5,9 +5,11 @@ import (
 	. "fmt"
 	"io"
 	"log"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -275,6 +277,169 @@ type PendingMsgList struct {
 	Data          []PendingMsg `json:"data"`
 }
 
+// GroupsSettings structure to hold group settings
+type GroupsSettings struct {
+	ID                       int    `json:"id"`
+	Object                   string `json:"object"`
+	Created                  string `json:"created"`
+	Updated                  string `json:"updated"`
+	Type                     string `json:"type"`
+	Title                    string `json:"title"`
+	Name                     string `json:"name"`
+	NiceGroupName            string `json:"nice_group_name"`
+	Alias                    string `json:"alias"`
+	Desc                     string `json:"desc"`
+	PlainDesc                string `json:"plain_desc"`
+	SubjectTag               string `json:"subject_tag"`
+	Footer                   string `json:"footer"`
+	Website                  string `json:"website"`
+	Announce                 bool   `json:"announce"`
+	Moderation               string `json:"moderation"`
+	NewUsersModerated        bool   `json:"new_users_moderated"`
+	UnmoderateUsersAfter     int    `json:"unmoderate_users_after"`
+	Restricted               bool   `json:"restricted"`
+	InviteOnly               bool   `json:"invite_only"`
+	AllowNonSubsToPost       bool   `json:"allow_non_subs_to_post"`
+	ForceHTMLEmails          bool   `json:"force_html_emails"`
+	NormalizeHTMLEmails      bool   `json:"normalize_html_emails"`
+	ReplyTo                  string `json:"reply_to"`
+	RemoveOtherReplyOptions  bool   `json:"remove_other_reply_options"`
+	Privacy                  string `json:"privacy"`
+	SeperateFooters          bool   `json:"seperate_footers"`
+	AllowDownloads           string `json:"allow_downloads"`
+	MembersVisible           string `json:"members_visible"`
+	SubGroupAccess           string `json:"sub_group_access"`
+	CalendarAccess           string `json:"calendar_access"`
+	FilesAccess              string `json:"files_access"`
+	DatabaseAccess           string `json:"database_access"`
+	WikiAccess               string `json:"wiki_access"`
+	PhotosAccess             string `json:"photos_access"`
+	MemberDirectoryAccess    string `json:"member_directory_access"`
+	PollsAccess              string `json:"polls_access"`
+	ChatAccess               string `json:"chat_access"`
+	HandleAttachments        string `json:"handle_attachments"`
+	PlainTextOnly            bool   `json:"plain_text_only"`
+	HandleVirus              string `json:"handle_virus"`
+	Locked                   bool   `json:"locked"`
+	Plan                     string `json:"plan"`
+	TrialGroup               bool   `json:"trial_group"`
+	HasCoverPhoto            bool   `json:"has_cover_photo"`
+	HasIcon                  bool   `json:"has_icon"`
+	ParentGroupID            int    `json:"parent_group_id"`
+	OrgID                    int    `json:"org_id"`
+	MaxPhotoSizeEmail        string `json:"max_photo_size_email"`
+	MaxPhotoSizePhotos       string `json:"max_photo_size_photos"`
+	MaxPhotoSizeDatabases    string `json:"max_photo_size_databases"`
+	MaxPhotoSizeWikiImages   string `json:"max_photo_size_wiki_images"`
+	HashTagsRequired         bool   `json:"hash_tags_required"`
+	HashTagPermissions       string `json:"hash_tag_permissions"`
+	BounceAttachments        bool   `json:"bounce_attachments"`
+	AllowPhotosInFiles       bool   `json:"allow_photos_in_files"`
+	AllowReposts             bool   `json:"allow_reposts"`
+	MinDaysBetweenReposts    int    `json:"min_days_between_reposts"`
+	MaxNumberOfReposts       int    `json:"max_number_of_reposts"`
+	EmailDeliveryDefault     string `json:"email_delivery_default"`
+	MessageSelectionDefault  string `json:"message_selection_default"`
+	AutoFollowRepliesDefault bool   `json:"auto_follow_replies_default"`
+	MaxAttachmentSizeDefault string `json:"max_attachment_size_default"`
+	DefaultColor             string `json:"default_color"`
+	DefaultTimezone          string `json:"default_timezone"`
+	DefaultTimePref          string `json:"default_time_pref"`
+	DefaultDatePref          string `json:"default_date_pref"`
+	DefaultMondayStart       bool   `json:"default_monday_start"`
+	DisableEdits             bool   `json:"disable_edits"`
+	DisableNoEmail           bool   `json:"disable_no_email"`
+	AutoCloseThreads         bool   `json:"auto_close_threads"`
+	CloseThreadsAfter        int    `json:"close_threads_after"`
+	AutoModerateThreads      bool   `json:"auto_moderate_threads"`
+	ModerateThreadsAfter     int    `json:"moderate_threads_after"`
+	StickyWikiPageID         int    `json:"sticky_wiki_page_id"`
+	SubGroupCategoryID       int    `json:"sub_group_categoryid"`
+	SubsCount                int    `json:"subs_count"`
+	PendingSubsCount         int    `json:"pending_subs_count"`
+	PendingMsgsCount         int    `json:"pending_msgs_count"`
+	OpenChatsCount           int    `json:"open_chats_count"`
+	ThreadsCount             int    `json:"threads_count"`
+	MessagesCount            int    `json:"messages_count"`
+	OrgDomain                string `json:"org_domain"`
+	MostRecentMessage        string `json:"most_recent_message"`
+	CoverPhotoURL            string `json:"cover_photo_url"`
+	IconURL                  string `json:"icon_url"`
+	GroupURL                 string `json:"group_url"`
+	AllowParentSubsToPost    bool   `json:"allow_parent_subs_to_post"`
+	SendEventSummaries       bool   `json:"send_event_summaries"`
+	EventSummarySchedule     string `json:"event_summary_schedule"`
+	SendInvitesOnJoin        bool   `json:"send_invites_on_join"`
+	Perms                    struct {
+		Object                          string `json:"object"`
+		ArchivesVisible                 bool   `json:"archives_visible"`
+		PollsVisible                    bool   `json:"polls_visible"`
+		MembersVisible                  bool   `json:"members_visible"`
+		ChatVisible                     bool   `json:"chat_visible"`
+		CalendarVisible                 bool   `json:"calendar_visible"`
+		FilesVisible                    bool   `json:"files_visible"`
+		DatabaseVisible                 bool   `json:"database_visible"`
+		PhotosVisible                   bool   `json:"photos_visible"`
+		WikiVisible                     bool   `json:"wiki_visible"`
+		MemberDirectoryVisible          bool   `json:"member_directory_visible"`
+		HashtagsVisible                 bool   `json:"hashtags_visible"`
+		GuidelinesVisible               bool   `json:"guidelines_visible"`
+		SubgroupsVisible                bool   `json:"subgroups_visible"`
+		OpenDonationsVisible            bool   `json:"open_donations_visible"`
+		SponsorVisible                  bool   `json:"sponsor_visible"`
+		ManageSubgroups                 bool   `json:"manage_subgroups"`
+		AskVisible                      bool   `json:"ask_visible"`
+		DeleteGroup                     bool   `json:"delete_group"`
+		DownloadArchives                bool   `json:"download_archives"`
+		DownloadEntireGroup             bool   `json:"download_entire_group"`
+		DownloadMembers                 bool   `json:"download_members"`
+		ViewActivity                    bool   `json:"view_activity"`
+		CreateHashtags                  bool   `json:"create_hashtags"`
+		ManageHashtags                  bool   `json:"manage_hashtags"`
+		ManageIntegrations              bool   `json:"manage_integrations"`
+		ManageGroupSettings             bool   `json:"manage_group_settings"`
+		MakeModerator                   bool   `json:"make_moderator"`
+		ManageMemberSubscriptionOptions bool   `json:"manage_member_subscription_options"`
+		ManagePendingMembers            bool   `json:"manage_pending_members"`
+		RemoveMembers                   bool   `json:"remove_members"`
+		BanMembers                      bool   `json:"ban_members"`
+		ManageGroupBilling              bool   `json:"manage_group_billing"`
+		ManageGroupPayments             bool   `json:"manage_group_payments"`
+		EditArchives                    bool   `json:"edit_archives"`
+		ManagePendingMessages           bool   `json:"manage_pending_messages"`
+		InviteMembers                   bool   `json:"invite_members"`
+		CanPost                         bool   `json:"can_post"`
+		CanReply                        bool   `json:"can_reply"`
+		CanVote                         bool   `json:"can_vote"`
+		ManagePolls                     bool   `json:"manage_polls"`
+		ManagePhotos                    bool   `json:"manage_photos"`
+		ManageMembers                   bool   `json:"manage_members"`
+		ManageCalendar                  bool   `json:"manage_calendar"`
+		ManageChats                     bool   `json:"manage_chats"`
+		ViewMemberDirectory             bool   `json:"view_member_directory"`
+		ManageFiles                     bool   `json:"manage_files"`
+		ManageWiki                      bool   `json:"manage_wiki"`
+		ManageSubscription              bool   `json:"manage_subscription"`
+		PublicPage                      bool   `json:"public_page"`
+		SubPage                         bool   `json:"sub_page"`
+		ModPage                         bool   `json:"mod_page"`
+		CanAsk                          bool   `json:"can_ask"`
+	} `json:"perms"`
+	EmailAddress           string `json:"email_address"`
+	ExtraMemberDataColumns []struct {
+		ID            int      `json:"id"`
+		Name          string   `json:"name"`
+		Type          string   `json:"type"`
+		Required      bool     `json:"required"`
+		Color         string   `json:"color"`
+		Choices       []string `json:"choices,omitempty"`
+		Width         int      `json:"width"`
+		DefaultHidden bool     `json:"default_hidden"`
+		Profile       bool     `json:"profile"`
+		Description   string   `json:"description"`
+	} `json:"extra_member_data_columns"`
+}
+
 func (mi MemberInfo) String() string {
 	return Sprintf("MemberInfo { %s <%s> - [UserId %d] [GroupId %d]}", mi.FullName, mi.Email, mi.UserID, mi.GroupID)
 }
@@ -323,40 +488,6 @@ func (c *GroupsClient) Authenticate(email, password string) error {
 	var tokenResponse TokenResponse
 	if err := json.Unmarshal(body, &tokenResponse); err != nil {
 		return Errorf("failed to unmarshal token response: %w\nRaw response:\n%s", err, string(body))
-	}
-
-	c.Token = tokenResponse.Token
-	return nil
-}
-
-// Authenticate method to get and store the API token
-func (c *GroupsClient) AuthenticateOld(email, password string) error {
-	formData := url.Values{
-		"email":    {email},
-		"password": {password},
-		"token":    {"true"},
-	}
-
-	groupsApiLoginUrl := Sprintf("%s/api/v1/login", c.BaseURL)
-
-	resp, err := c.Client.Post(groupsApiLoginUrl, "application/x-www-form-urlencoded", strings.NewReader(formData.Encode()))
-	if err != nil {
-		return err
-	}
-
-	if resp.StatusCode != http.StatusOK {
-		return Errorf("received non-200 response code: %d\n Resp Body\n%s\n", resp.StatusCode, resp.Body)
-	}
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return err
-	}
-	defer checkClose(resp.Body.Close(), "GroupsClient.Authenticate: Error closing resp.Body")
-
-	var tokenResponse TokenResponse
-	if err := json.Unmarshal(body, &tokenResponse); err != nil {
-		return err
 	}
 
 	c.Token = tokenResponse.Token
@@ -874,4 +1005,115 @@ func (c *GroupsClient) RemoveFromGroups(member MemberInfo, targetGroups []Member
 		return groupsUpdated, removedGroups, Errorf("RemoveFromGroups encountered issues: %s", strings.Join(errs, "; "))
 	}
 	return groupsUpdated, removedGroups, nil
+}
+
+func valueToString(val interface{}) string {
+	switch v := val.(type) {
+	case string:
+		return v
+	case bool:
+		if v {
+			return "true"
+		}
+		return "false"
+	case float64:
+		if v == float64(int(v)) {
+			return strconv.Itoa(int(v))
+		}
+		return Sprintf("%g", v)
+	case nil:
+		return ""
+	default:
+		jb, err := json.Marshal(v)
+		if err != nil {
+			return ""
+		}
+		return string(jb)
+	}
+}
+
+// GetGroupSettings returns the GroupsSettings for the given group ID.
+// API docs: https://groups.io/api#getgroup
+// Note: group_id is ignored by the API if the caller is not subscribed to the group,
+// so we also send group_name to cover that case.
+func (c *GroupsClient) GetGroupSettings(group string, id int) (*GroupsSettings, error) {
+	path := Sprintf("/api/v1/getgroup?group_id=%d", id)
+	if group != "" {
+		path += "&group_name=" + url.QueryEscape(group)
+	}
+
+	resp, err := c.doRequest("GET", path, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		defer checkClose(resp.Body.Close(), "GroupsClient.GetGroupSettings: Error closing resp.Body")
+		return nil, Errorf("GetGroupSettings : received non-200 response code: %d body: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+	}
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+	defer checkClose(resp.Body.Close(), "GroupsClient.GetGroupSettings: Error closing resp.Body")
+
+	var gs GroupsSettings
+	if err := json.Unmarshal(body, &gs); err != nil {
+		return nil, err
+	}
+
+	return &gs, nil
+}
+
+func (c *GroupsClient) GetGroupSetting(group string, id int, setting string) (string, error) {
+	log.Printf("GetGroupSetting: group=%s id=%d setting=%q", group, id, setting)
+	gs, err := c.GetGroupSettings(group, id)
+	if err != nil {
+		log.Printf("GetGroupSetting: GetGroupSettings error: %v", err)
+		return "", err
+	}
+
+	b, err := json.Marshal(gs)
+	if err != nil {
+		log.Printf("GetGroupSetting: marshal error: %v", err)
+		return "", err
+	}
+
+	var m map[string]interface{}
+	if err := json.Unmarshal(b, &m); err != nil {
+		log.Printf("GetGroupSetting: unmarshal error: %v", err)
+		return "", err
+	}
+
+	if setting != "" {
+		val, ok := m[setting]
+		if !ok {
+			log.Printf("GetGroupSetting: setting %q not found; available keys: %v", setting, slices.Collect(maps.Keys(m)))
+			return "", Errorf("GetGroupSetting: setting %s not found", setting)
+		}
+		log.Printf("GetGroupSetting: setting %q value=%v", setting, val)
+		return valueToString(val), nil
+	}
+
+	keys := slices.Collect(maps.Keys(m))
+	slices.Sort(keys)
+
+	var builder strings.Builder
+	if group != "" {
+		builder.WriteString(group)
+		builder.WriteString(": ")
+	}
+
+	for i, key := range keys {
+		builder.WriteString(key)
+		builder.WriteString("=")
+		builder.WriteString(valueToString(m[key]))
+		if i < len(keys)-1 {
+			builder.WriteString(", ")
+		}
+	}
+
+	return builder.String(), nil
 }
